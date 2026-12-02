@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classical cipher lab</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><header><a href="/">Go Cryptography</a></header><main>
+<h1>Classical cipher lab</h1><p class="intro">Follow each letter through a Caesar shift or a Vigenère key.</p>
+<form id="cipher"><div class="toolbar">
+<label>Cipher<select name="method"><option value="caesar">Caesar</option><option value="vigenere">Vigenère</option></select></label>
+<label>Direction<select name="operation"><option value="encode">Encode</option><option value="decode">Decode</option></select></label>
+<label id="shift">Shift<input name="shift" type="number" value="3" required></label>
+<label id="key" hidden>Key<input name="key" value="LEMON" pattern="[A-Za-z]+"></label>
+</div><div class="exercise"><label>Message<textarea name="text" rows="5">Attack at dawn!</textarea></label>
+<label>Result<textarea id="result" rows="5" readonly></textarea></label></div>
+<button type="submit">Transform message</button><p id="status" role="status"></p></form>
+<section><h2>Letter-by-letter trace</h2><p id="trace-help">Spaces and punctuation keep their original positions.</p>
+<ol id="trace" aria-describedby="trace-help" aria-label="Character mapping"></ol></section>
+</main></body></html>

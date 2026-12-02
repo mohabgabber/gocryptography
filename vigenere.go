@@ -1,56 +1,54 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 )
 
-func keylength(msg, key string) string {
-	if len(key) != len(msg) {
-		if len(msg) > len(key) {
-			diff := len(msg) - len(key)
-			iterator := 0
-			nkey := key
-			for i := 0; i <= diff; i++ {
-				if len(msg) == len(nkey) {
-					break
-				} else {
-					if iterator > (len(key) - 1) {
-						iterator = 0
-					}
-					nkey += string(key[iterator])
-					iterator++
-				}
-			}
-			return nkey
-		} else if len(msg) < len(key) {
-			nkey := key[0:len(msg)]
-
-			return nkey
+func vigenere(text, key string, decode bool, trace bool) (result, error) {
+	if len(key) == 0 {
+		return result{}, fmt.Errorf("Vigenère requires a key with one or more letters")
+	}
+	shifts := make([]int, 0, len(key))
+	for _, r := range key {
+		base, ok := alphabetBase(r)
+		if !ok {
+			return result{}, fmt.Errorf("the Vigenère key must contain only A–Z letters")
 		}
-	} else {
-		return key
+		s := int(r - base)
+		if decode {
+			s = -s
+		}
+		shifts = append(shifts, s)
 	}
-	return ""
+	return mapLetters(text, trace, func(position int, offset int) int {
+		return wrap(offset+shifts[position%len(shifts)], 26)
+	}), nil
 }
 
-func Vigenereenc(msg, key string) string {
-	nkey := keylength(msg, key)
-	var encindex int
-	var enctxt string
-	for i, c := range msg {
-		encindex = (strings.Index(CHARS, string(c)) + strings.Index(CHARS, string(nkey[i]))) % len(CHARS)
-		enctxt += string(CHARS[encindex])
+func legacyVigenere(text, key string, decode bool) (string, error) {
+	if key == "" {
+		return "", fmt.Errorf("Vigenère requires a key")
 	}
-	return enctxt
-}
-
-func Vigeneredec(msg, key string) string {
-	nkey := keylength(msg, key)
-	var decindex int
-	var dectxt string
-	for i, c := range msg {
-		decindex = (strings.Index(CHARS, string(c)) - strings.Index(CHARS, string(nkey[i]))) % len(CHARS)
-		dectxt += string(CHARS[decindex])
+	for _, r := range key {
+		if !strings.ContainsRune(legacyAlphabet, r) {
+			return "", fmt.Errorf("legacy Vigenère uses the printable ASCII alphabet")
+		}
 	}
-	return dectxt
+	var out strings.Builder
+	i := 0
+	for _, r := range text {
+		index := strings.IndexRune(legacyAlphabet, r)
+		if index < 0 {
+			out.WriteRune(r)
+		} else {
+			shift := strings.IndexByte(legacyAlphabet, key[i%len(key)])
+			if decode {
+				shift = -shift
+			}
+			out.WriteByte(legacyAlphabet[wrap(index+shift, len(legacyAlphabet))])
+		}
+		i++
+	}
+	return out.String(), nil
 }

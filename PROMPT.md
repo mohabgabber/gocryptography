@@ -1,5 +1,5 @@
 # Go Cryptography
 
-Maintain this Go CLI as an introduction to historical ciphers. The entry point is main.go, the cipher implementations live in caesar.go and vigenere.go, and functions.go contains shared routines. The module targets Go 1.20.
+Maintain the CLI and loopback teaching playground for Caesar and Vigenère. main.go handles named commands and the original flag syntax. caesar.go and vigenere.go implement the algorithms, and functions.go holds shared letter mapping and trace logic. web.go embeds the accessible HTML, CSS, and JavaScript and exposes a bounded JSON transform endpoint.
 
-Preserve the existing interface. Verify changes with go build ./... and known plaintext and ciphertext pairs. Explain Caesar and Vigenere as classical ciphers for learning.
+The named commands use A–Z, preserve case, and pass through nonletters. Legacy flags use the archived printable alphabet. Add known-answer and round-trip checks when changing behavior. Verify with go test ./... and go vet ./....
